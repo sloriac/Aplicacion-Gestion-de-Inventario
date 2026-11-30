@@ -3,11 +3,25 @@ public class Tienda {
     //Atributos
     private ArbolProductos inventario;
     private ColaClientes cola;
+    private Grafo grafo;
+    private String ubicacion;
     //Constructor
-    public Tienda() {
+    public Tienda(String ubicacion) {
         this.inventario = new ArbolProductos();
         this.cola = new ColaClientes();
+        this.grafo = new Grafo();
+        grafo.agregarVertice(ubicacion);
+        this.ubicacion = ubicacion;
     }
+    //Getters
+    public Grafo getGrafo() {return grafo;}
+    public String getUbicacion() {return ubicacion;}
+    //Setter
+    public void setUbicacion(String ubicacion) {
+        grafo.agregarVertice(ubicacion);
+        this.ubicacion = ubicacion;
+    }
+
     //Operaciones
     public void agregarProducto(Producto producto) {
         inventario.insertar(producto);
@@ -72,6 +86,19 @@ public class Tienda {
         Producto productoEliminar = inventario.eliminar(nombre);
         return productoEliminar;
     }
+
+    //Permite agregar una ubicacion al mapa/grafo
+    public boolean agregarUbicacion(String nombre) {return grafo.agregarVertice(nombre);}
+
+    //Permite agregar una ruta entre 2 vertices/ubicaciones
+    public boolean agregarRuta(String origen, String destino, int distancia) {return grafo.agregarArista(origen, destino, distancia);}
+
+    //Muestra el mapa de ubicaciones
+    public void mostrarMapa() {grafo.mostrarGrafo();}
+
+    //toString()
+    @Override
+    public String toString() {return "\nUbicacion de la tienda: " + ubicacion + "\nClientes en cola: " + cola.getTamano() + "\nMapa de ubicaciones: \n" + grafo.toString() + "\n";}
 
     private void imprimirFactura(Cliente cliente) {
         System.out.println("\n========== FACTURA DE LA COMPRA ==========");

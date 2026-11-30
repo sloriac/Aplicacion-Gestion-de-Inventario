@@ -6,7 +6,7 @@ import java.util.Scanner;
 public class Main {
 
     static Scanner scanner = new Scanner(System.in);
-    static Tienda tienda = new Tienda();
+    static Tienda tienda = new Tienda("San Jose");
 
     public static void main(String[] args) {
         menu(); //Punto de entrada del programa, llamada al menu que permite acceder al resto de opciones

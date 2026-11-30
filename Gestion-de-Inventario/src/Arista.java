@@ -1,8 +1,9 @@
+//Conecta 2 vertices, origen con destino, y tiene su distancia (peso)
 public class Arista {
 
     // Atributos
-    private final String destino;
-    private final int peso;
+    private String destino;
+    private int peso;
 
     // Métodos
     // Constructor
@@ -19,4 +20,18 @@ public class Arista {
     public int getPeso() {
         return peso;
     }
+
+    //Setters
+
+    public void setDestino(String destino) {
+        this.destino = destino;
+    }
+
+    public void setPeso(int peso) {
+        this.peso = peso;
+    }
+
+    //toString
+    @Override
+    public String toString() {return "\nDestino: " + destino + "\nPeso: " + peso + "\n";}
 }

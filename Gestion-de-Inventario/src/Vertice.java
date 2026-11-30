@@ -1,8 +1,9 @@
+//Nodo del grafo, para el proyecto es un lugar junto con su distancia acumulada, Djikstra lo usa en la cola de prioridad
 public class Vertice {
 
     // Atributos
-    private final String nombre;
-    private final int distancia;
+    private String nombre;
+    private int distancia;
 
     // Métodos
     // Constructor
@@ -19,4 +20,13 @@ public class Vertice {
     public int getDistancia() {
         return distancia;
     }
+
+    //Setters
+
+    public void setDistancia(int distancia) {this.distancia = distancia;}
+    public void setNombre(String nombre) {this.nombre = nombre;}
+
+    //toString
+    @Override
+    public String toString() {return "\nNombre del lugar: " + nombre + "\nDistancia: " + distancia + "\n";}
 }

@@ -1,5 +1,6 @@
 import java.util.*;
 
+//Grafo no dirigido y ponderado guardado como lista de adyacencia
 public class Grafo {
 
     // Atributos
@@ -81,15 +82,23 @@ public class Grafo {
         return false;
     }
 
-    public void mostrarGrafo() {
+    //toString
+    @Override
+    public String toString() {
+        if (listaAdyacencia.isEmpty()) {return "El grafo esta vacio";}
+        StringBuilder texto = new StringBuilder();
         for (Map.Entry<String, List<Arista>> entry : listaAdyacencia.entrySet()) {
-            System.out.print(entry.getKey() + " -> ");
+            texto.append(entry.getKey() + " -> ");
             for (Arista arista : entry.getValue()) {
-                System.out.print("(" + arista.getDestino() + "," + arista.getPeso() + ") ");
+                texto.append("(" + arista.getDestino() + "," + arista.getPeso() + ") ");
             }
-            System.out.println();
+            texto.append("\n");
         }
+        return texto.toString();
     }
+
+    //Muestra el grafo segun el toString()
+    public void mostrarGrafo() {System.out.println(toString());}
 
     public void algoritmoDijkstra(String inicio,
                                   Map<String, Integer> distancias,
