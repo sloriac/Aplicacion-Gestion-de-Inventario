@@ -100,51 +100,127 @@ public class Grafo {
     //Muestra el grafo segun el toString()
     public void mostrarGrafo() {System.out.println(toString());}
 
+
     public void algoritmoDijkstra(String inicio,
                                   Map<String, Integer> distancias,
                                   Map<String, String> predecesores) {
-        // Se inicializa una cola de prioridad (funcionalidad min-heap) para explorar los vértices
-        PriorityQueue<Vertice> colaVertices = new PriorityQueue<>(Comparator.comparingInt(Vertice::getDistancia));
 
-        // Inicialización
+        inicio = normalizar(inicio);
+
+        if (!listaAdyacencia.containsKey(inicio)) {
+            throw new IllegalArgumentException(
+                    "La ubicacion de origen no existe en el mapa."
+            );
+        }
+
+        if (distancias == null || predecesores == null) {
+            throw new IllegalArgumentException(
+                    "Los mapas no pueden ser nulos."
+            );
+        }
+
+        // Inicializar los mapas de resultados.
+        distancias.clear();
+        predecesores.clear();
+
         for (String vertice : listaAdyacencia.keySet()) {
-            distancias.put(vertice, Integer.MAX_VALUE);  // Inicialmente, todas las distancias son infinitas por defecto
+            distancias.put(vertice, Integer.MAX_VALUE);
             predecesores.put(vertice, null);
         }
 
-        distancias.put(inicio, 0);  // La distancia al vértice de inicio es 0 por defecto
+        // La distancia del origen hacia si mismo es cero.
+        distancias.put(inicio, 0);
+
+        // Cola de prioridad para procesar primero la menor distancia.
+        PriorityQueue<Vertice> colaVertices =
+                new PriorityQueue<>(
+                        Comparator.comparingInt(Vertice::getDistancia)
+                );
+
         colaVertices.add(new Vertice(inicio, 0));
 
         while (!colaVertices.isEmpty()) {
-            Vertice v = colaVertices.poll();
-            String verticeActual = v.getNombre();
 
-            // Explorar todos los vecinos
+            Vertice actual = colaVertices.poll();
+
+            String verticeActual = actual.getNombre();
+            int distanciaActual = actual.getDistancia();
+
+            // Ignorar datos antiguos de la cola.
+            if (distanciaActual != distancias.get(verticeActual)) {
+                continue;
+            }
+
+            // Revisar las conexiones de la ubicacion actual.
             for (Arista arista : listaAdyacencia.get(verticeActual)) {
-                String vecino = arista.getDestino();
-                int nuevaDistancia = distancias.get(verticeActual) + arista.getPeso();
 
+                String vecino = arista.getDestino();
+                int peso = arista.getPeso();
+
+                long posibleDistancia =
+                        (long) distanciaActual + peso;
+
+                if (posibleDistancia > Integer.MAX_VALUE) {
+                    continue;
+                }
+
+                int nuevaDistancia = (int) posibleDistancia;
+
+                // Actualizar si encontramos un camino mas corto.
                 if (nuevaDistancia < distancias.get(vecino)) {
+
                     distancias.put(vecino, nuevaDistancia);
                     predecesores.put(vecino, verticeActual);
-                    colaVertices.add(new Vertice(vecino, nuevaDistancia));
+
+                    colaVertices.add(
+                            new Vertice(vecino, nuevaDistancia)
+                    );
                 }
             }
         }
     }
 
-    public List<String> reconstruirCamino(String inicio, String destino, Map<String, String> predecesores) {
+
+
+    public List<String> reconstruirCamino(
+            String inicio,
+            String destino,
+            Map<String, String> predecesores) {
+
+        inicio = normalizar(inicio);
+        destino = normalizar(destino);
+
         List<String> camino = new ArrayList<>();
 
-        for (String verticeActual = destino; verticeActual != null; verticeActual = predecesores.get(verticeActual)) {
-            camino.add(verticeActual);
-        }
+        // Verificar que las ubicaciones existan.
+        if (!listaAdyacencia.containsKey(inicio)
+                || !listaAdyacencia.containsKey(destino)
+                || predecesores == null
+                || !predecesores.containsKey(destino)) {
 
-        Collections.reverse(camino);
-        if (camino.getFirst().equals(inicio)) {
             return camino;
         }
 
+        String actual = destino;
+
+        // Reconstruir el camino desde el destino hasta el origen.
+        for (int i = 0;
+             actual != null && i <= listaAdyacencia.size();
+             i++) {
+
+            camino.add(actual);
+
+            // Si llegamos al origen, el camino esta completo.
+            if (actual.equals(inicio)) {
+                Collections.reverse(camino);
+                return camino;
+            }
+
+            actual = predecesores.get(actual);
+        }
+
+        // No se encontro una ruta valida.
         return new ArrayList<>();
     }
+
 }
