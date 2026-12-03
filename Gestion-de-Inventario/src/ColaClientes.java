@@ -25,21 +25,40 @@ public class ColaClientes {
     private NodoCola frente;
     private NodoCola fin;
     private int tamano;
+    private Grafo grafo;
+
     //Constructor
-    public ColaClientes() {
+    public ColaClientes(Grafo grafo) {
+        if (grafo == null) {
+            throw new IllegalArgumentException("El grafo no puede ser null.");
+        }
         this.frente = null;
         this.fin = null;
         this.tamano = 0;
+        this.grafo = grafo;
     }
+
     //Getters
     public int getTamano() {return  tamano;}
     //Operaciones
     public boolean estaVacia() {return frente == null;}
+    //Consultar el siguiente cliente sin eliminarlo de la cola.
+    public Cliente verSiguiente() {
+        if (estaVacia()) {
+            return null;
+        }
+        return frente.getCliente();
+    }
+    
     //Se inserta ordenando por prioridad
     //En caso de empate (misma prioridad) el nuevo a insertar va al final de los de su mismo numero de prioridad
     //En el frente siempre queda el que hay que atender
     public void encolar(Cliente cliente) {
-        if (cliente == null) {throw new IllegalArgumentException("El cliente no puede ser null.");}
+        if (cliente == null) {
+            throw new IllegalArgumentException("El cliente no puede ser null.");
+        }
+        //Agregar automaticamente la ubicacion del cliente al grafo.
+        grafo.agregarVertice(cliente.getUbicacion());
         NodoCola nuevo = new NodoCola(cliente);
 
         //Insercion al inicio por prioridad
