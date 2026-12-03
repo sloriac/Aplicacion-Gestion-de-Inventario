@@ -184,11 +184,15 @@ public class Main {
         System.out.print("Ingrese el nombre del cliente: ");
         String nombreCliente = scanner.nextLine();
         int prioridadCliente = leerEntero("Digite la prioridad del cliente (1 Basico, 2 Afiliado, 3 Premium): ", 1, 3);
+        System.out.print("Ingrese la ubicacion del cliente: ");
+        String ubicacionCliente = scanner.nextLine();
+        
         //Crear el cliente con los datos pedidos
         Cliente cliente = new Cliente(
                 idCliente,
                 nombreCliente,
-                prioridadCliente
+                prioridadCliente,
+                ubicacionCliente
         );
 
         //Llenar el carrito del cliente
