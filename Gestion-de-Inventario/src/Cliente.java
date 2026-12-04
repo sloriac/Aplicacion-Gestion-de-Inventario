@@ -15,7 +15,7 @@ public class Cliente {
         setUbicacion(ubicacion);
         setPrioridad(prioridad);
         this.carrito = new ListaProductos();
-}
+    }
     //Getters
     public int getId() {return id;}
     public String getNombreCliente() {return nombreCliente;}

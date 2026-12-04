@@ -51,53 +51,44 @@ public class Tienda {
     public void registrarCliente(Cliente cliente) {
         cola.encolar(cliente);
     }
-    
-    public Cliente atenderSiguiente() {
-        //Consultar el siguiente cliente sin retirarlo de la cola.
-        Cliente siguiente = cola.verSiguiente();
 
-        if (siguiente == null) {
+    //Atiende al primer cliente de la cola cuya ubicacion este conectada con la tienda
+    //Los clientes desconectados se saltan, pero se mantienen en la cola esperando que les agreguen una ruta
+    public Cliente atenderSiguiente() {
+        Cliente primero = cola.verSiguiente();
+        if (primero == null) {
             return null;
         }
-        //Verificar que la ubicacion del cliente este conectada con la tienda.
-        if (!grafo.estanConectados(siguiente.getUbicacion(), ubicacion)) {
-            System.out.println("\nNo se puede atender al cliente.");
-            System.out.println("La ubicacion del cliente esta desconectada de la tienda.");
-            System.out.println("Cliente: " + siguiente.getNombreCliente());
-            System.out.println("Ubicacion: " + siguiente.getUbicacion());
+
+        //Buscar al primer cliente que si se pueda atender (BFS en Grafo.estanConectados)
+        Cliente cliente = cola.buscarAtendible(ubicacion);
+        if (cliente == null) {
+            System.out.println("\nNo se puede atender a ningun cliente: todos los de la cola estan desconectados de la tienda.");
+                    System.out.println("Agregue una ruta desde el menu para conectar sus ubicaciones.");
             return null;
         }
-        //Crear los mapas para almacenar las distancias y los predecesores.
+        if (cliente != primero) {
+            System.out.println("\nAviso: " + primero.getNombreCliente() + " (" + primero.getUbicacion() + ") esta desconectado de la tienda y no se puede atender.");
+            System.out.println("Se mantiene en la cola y se atiende al siguiente cliente conectado.");
+        }
+
+        //Dijkstra desde la ubicacion del cliente hasta la tienda
         Map<String, Integer> distancias = new HashMap<>();
         Map<String, String> predecesores = new HashMap<>();
-        //Ejecutar Dijkstra desde la ubicacion del cliente.
-        grafo.algoritmoDijkstra(
-            siguiente.getUbicacion(),
-            distancias,
-            predecesores
-        );
-        //Reconstruir el camino mas corto hasta la tienda.
-        List<String> camino = grafo.reconstruirCamino(
-            siguiente.getUbicacion(),
-            ubicacion,
-            predecesores
-        );
-        //Obtener la distancia total.
+        grafo.algoritmoDijkstra(cliente.getUbicacion(), distancias, predecesores);
+        List<String> camino = grafo.reconstruirCamino(cliente.getUbicacion(), ubicacion, predecesores);
         int distancia = distancias.get(ubicacion.strip().toUpperCase());
 
-        //Verificar que exista un camino valido.
         if (camino.isEmpty() || distancia == Integer.MAX_VALUE) {
             System.out.println("\nNo existe una ruta valida hacia la tienda.");
             return null;
         }
-        //Retirar al cliente de la cola solamente cuando puede ser atendido.
-        Cliente clienteAtender = cola.atender();
 
-        //Imprimir la factura con los datos de la ruta.
-        imprimirFactura(clienteAtender, camino, distancia);
-
-        return clienteAtender;
-        }
+        //Solo se retira de la cola cuando de verdad se va a atender
+        cola.retirar(cliente);
+        imprimirFactura(cliente, camino, distancia);
+        return cliente;
+    }
 
     //Lista la cola de clientes a atender
     public void listarCola() {
@@ -144,25 +135,21 @@ public class Tienda {
     @Override
     public String toString() {return "\nUbicacion de la tienda: " + ubicacion + "\nClientes en cola: " + cola.getTamano() + "\nMapa de ubicaciones: \n" + grafo.toString() + "\n";}
 
-    private void imprimirFactura(
-        Cliente cliente,
-        List<String> camino,
-        int distancia) {
+    private void imprimirFactura(Cliente cliente, List<String> camino, int distancia) {
 
-    System.out.println("\n========== FACTURA DE LA COMPRA ==========");
-    System.out.println("----------- DATOS DEL CLIENTE -----------");
-    System.out.println("ID: " + cliente.getId());
-    System.out.println("Nombre: " + cliente.getNombreCliente());
-    System.out.println("Prioridad: " + cliente.getPrioridad() +
-            " Tipo de Prioridad: " + cliente.getTipoPrioridad());
+        System.out.println("\n========== FACTURA DE LA COMPRA ==========");
+        System.out.println("----------- DATOS DEL CLIENTE -----------");
+        System.out.println("ID: " + cliente.getId());
+        System.out.println("Nombre: " + cliente.getNombreCliente());
+        System.out.println("Prioridad: " + cliente.getPrioridad() + " Tipo de Prioridad: " + cliente.getTipoPrioridad());
 
-    cliente.getCarrito().imprimirReporte("DETALLE DE LA COMPRA");
+        cliente.getCarrito().imprimirReporte("DETALLE DE LA COMPRA");
 
-    System.out.println("\n----------- DATOS DE ENTREGA -----------");
-    System.out.println("Ubicacion del cliente: " + cliente.getUbicacion());
-    System.out.println("Ubicacion de la tienda: " + ubicacion);
-    System.out.println("Camino mas corto: " + String.join(" -> ", camino));
-    System.out.println("Distancia total: " + distancia);
+        System.out.println("\n----------- DATOS DE ENTREGA -----------");
+        System.out.println("Ubicacion del cliente: " + cliente.getUbicacion());
+        System.out.println("Ubicacion de la tienda: " + ubicacion);
+        System.out.println("Camino mas corto: " + String.join(" -> ", camino));
+        System.out.println("Distancia total: " + distancia);
 }
 
     //Permite agregar una imagen a un producto

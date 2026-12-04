@@ -49,7 +49,37 @@ public class ColaClientes {
         }
         return frente.getCliente();
     }
-    
+
+    //Busca el primer cliente de la cola (respetando la prioridad) cuya ubicacion este conectada con el destino
+    //No lo retira de la cola, retorna null si ninguno esta conectado
+    public Cliente buscarAtendible(String destino) {
+        NodoCola actual = frente;
+        while (actual != null) {
+            if (grafo.estanConectados(actual.getCliente().getUbicacion(), destino)) {
+                return actual.getCliente();
+            }
+            actual = actual.getSiguiente();
+        }
+        return null;
+    }
+
+    //Retira de la cola a un cliente especifico (no necesariamente el del frente)
+    //Retorna true si lo encontro y lo retiro
+    public boolean retirar(Cliente cliente) {
+        NodoCola anterior = null;
+        NodoCola actual = frente;
+        while (actual != null && actual.getCliente() != cliente) {
+            anterior = actual;
+            actual = actual.getSiguiente();
+        }
+        if (actual == null) {return false;}
+        if (anterior == null) {frente = actual.getSiguiente();}
+        else {anterior.setSiguiente(actual.getSiguiente());}
+        if (actual == fin) {fin = anterior;}
+        tamano--;
+        return true;
+    }
+
     //Se inserta ordenando por prioridad
     //En caso de empate (misma prioridad) el nuevo a insertar va al final de los de su mismo numero de prioridad
     //En el frente siempre queda el que hay que atender
