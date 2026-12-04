@@ -9,6 +9,7 @@ public class Main {
     static Tienda tienda = new Tienda("San Jose");
 
     public static void main(String[] args) {
+        cargarMapaInicial(); //Carga las ubicaciones y rutas con las que arranca el programa
         menu(); //Punto de entrada del programa, llamada al menu que permite acceder al resto de opciones
     }
 
@@ -52,6 +53,32 @@ public class Main {
         }
     }
 
+    //Lee un texto y lo vuelve a pedir mientras venga vacio
+    public static String leerTexto(String mensaje) {
+        while (true) {
+            System.out.print(mensaje);
+            String entrada = scanner.nextLine().strip();
+            if (!entrada.isEmpty()) {
+                return entrada;
+            }
+            System.out.println("Este dato no puede quedar vacio.");
+        }
+    }
+
+    //Carga el mapa basico, las distancias estan en kilometros
+    public static void cargarMapaInicial() {
+        String central = tienda.getUbicacion();
+        tienda.agregarRuta(central, "Heredia", 10);
+        tienda.agregarRuta(central, "Alajuela", 20);
+        tienda.agregarRuta("Heredia", "Alajuela", 8);
+        tienda.agregarRuta(central, "Curridabat", 6);
+        tienda.agregarRuta("Curridabat", "Cartago", 14);
+        tienda.agregarRuta(central, "Cartago", 22);
+        tienda.agregarRuta("Cartago", "Paraiso", 8);
+        tienda.agregarRuta(central, "Escazu", 7);
+        tienda.agregarRuta("Escazu", "Alajuela", 18);
+    }
+
     // MENÚ PRINCIPAL
     public static void menu() {
 
@@ -72,11 +99,15 @@ public class Main {
             System.out.println("6. Registrar cliente");
             System.out.println("7. Atender al siguiente cliente");
             System.out.println("8. Ver cola de clientes");
+            System.out.println("   ----- MAPA DE ENTREGAS -----");
+            System.out.println("9. Agregar ubicacion");
+            System.out.println("10. Agregar ruta entre ubicaciones");
+            System.out.println("11. Ver mapa");
             System.out.println("");
-            System.out.println("9. Salir del programa");
+            System.out.println("12. Salir del programa");
             System.out.println("");
 
-            opcion = leerEntero("Seleccione una opcion: ", 1, 9);
+            opcion = leerEntero("Seleccione una opcion: ", 1, 12);
 
             switch (opcion) {
 
@@ -113,6 +144,18 @@ public class Main {
                     break;
 
                 case 9:
+                    insertarUbicacion();
+                    break;
+
+                case 10:
+                    insertarRuta();
+                    break;
+
+                case 11:
+                    verMapa();
+                    break;
+
+                case 12:
                     System.out.println();
                     System.out.println("Programa finalizado.");
                     break;
@@ -122,9 +165,58 @@ public class Main {
                     System.out.println("Opción inválida. Intente nuevamente.");
             }
 
-        } while (opcion != 9);
+        } while (opcion != 12);
 
         scanner.close();
+    }
+
+    // AGREGAR UBICACION
+    public static void insertarUbicacion() {
+
+        System.out.println();
+        System.out.println("**** AGREGAR UBICACION ****");
+
+        String nombre = leerTexto("Nombre de la ubicacion: ");
+
+        if (tienda.agregarUbicacion(nombre)) {
+            System.out.println("Ubicacion agregada. Use la opcion 10 para conectarla con una ruta.");
+        } else {
+            System.out.println("Esa ubicacion ya existe en el mapa.");
+        }
+    }
+
+    // AGREGAR RUTA
+    public static void insertarRuta() {
+
+        System.out.println();
+        System.out.println("**** AGREGAR RUTA ****");
+        verMapa();
+        System.out.println("Si escribe una ubicacion nueva, se agrega al mapa automaticamente.");
+
+        String origen = leerTexto("Ubicacion de origen: ");
+        String destino = leerTexto("Ubicacion de destino: ");
+
+        //Los nombres no distinguen mayusculas, igual que en el grafo
+        if (origen.equalsIgnoreCase(destino)) {
+            System.out.println("El origen y el destino no pueden ser iguales.");
+            return;
+        }
+
+        int distancia = leerEntero("Distancia en km: ", 1, 10000);
+
+        if (tienda.agregarRuta(origen, destino, distancia)) {
+            System.out.println("Ruta agregada correctamente.");
+        } else {
+            System.out.println("Ya existe una ruta entre esas ubicaciones.");
+        }
+    }
+
+    // VER MAPA
+    public static void verMapa() {
+        System.out.println();
+        System.out.println("**** MAPA DE ENTREGAS (distancias en km) ****");
+        System.out.println("Ubicacion de la tienda: " + tienda.getUbicacion());
+        tienda.mostrarMapa();
     }
 
     // INSERTAR PRODUCTO
@@ -184,9 +276,9 @@ public class Main {
         System.out.print("Ingrese el nombre del cliente: ");
         String nombreCliente = scanner.nextLine();
         int prioridadCliente = leerEntero("Digite la prioridad del cliente (1 Basico, 2 Afiliado, 3 Premium): ", 1, 3);
-        System.out.print("Ingrese la ubicacion del cliente: ");
-        String ubicacionCliente = scanner.nextLine();
-        
+        verMapa(); //Muestra las ubicaciones existentes para que se escriban igual
+        String ubicacionCliente = leerTexto("Ingrese la ubicacion del cliente: ");
+
         //Crear el cliente con los datos pedidos
         Cliente cliente = new Cliente(
                 idCliente,
