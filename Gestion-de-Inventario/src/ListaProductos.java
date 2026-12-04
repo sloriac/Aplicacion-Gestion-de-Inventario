@@ -1,3 +1,4 @@
+//Lista enlazada simple de productos, almacena los productos del carrito de un cliente
 public class ListaProductos {
 
     //  ATRIBUTOS
@@ -26,13 +27,15 @@ public class ListaProductos {
 
     //  INSERCIONES
 
+
+
     public void insertarAlInicio(Producto producto) {
         if (producto == null) {
             throw new IllegalArgumentException("El producto no puede ser nulo.");
         }
         Nodo nuevo = new Nodo(producto);
         // El orden de estas dos líneas es importante:
-        nuevo.siguiente = cabeza;  // 1. el nuevo apunta a la antigua cabeza
+        nuevo.setSiguiente(cabeza);// 1. el nuevo apunta a la antigua cabeza
         cabeza = nuevo;            // 2. el nuevo pasa a ser la cabeza
         tamano++;
     }
@@ -50,19 +53,75 @@ public class ListaProductos {
         } else {
             // Se recorre hasta el último nodo (el que no tiene siguiente)
             Nodo actual = cabeza;
-            while (actual.siguiente != null) {
-                actual = actual.siguiente;
+            while (actual.getSiguiente() != null) {
+                actual = actual.getSiguiente();
             }
-            actual.siguiente = nuevo;
+            actual.setSiguiente(nuevo);
         }
         tamano++;
     }
 
-        // MODIFICACIÓN DE PRODUCTOS
+    //  REPORTE DE COSTOS
 
-    public boolean modificarProducto(String nombreActual, String nuevoNombre,
-            double nuevoPrecio, String nuevaCategoria,
-            String nuevaFechaVencimiento, int nuevaCantidad) {
+
+    public double calcularCostoTotalLista() {
+        double total = 0;
+        Nodo actual = cabeza;
+        while (actual != null) {
+            total += actual.getProducto().calcularCostoTotal();
+            actual = actual.getSiguiente();
+        }
+        return total;
+    }
+
+
+    public void imprimirReporte() {
+        imprimirReporte("REPORTE DE COSTOS");
+    }
+
+    public void imprimirReporte(String titulo) {
+        if (estaVacia()) {
+            System.out.println("No hay productos registrados.");
+            return;
+        }
+
+        System.out.println("\n========== " + titulo + " ==========");
+        System.out.printf("%-4s %-20s %8s %12s %14s%n",
+                "N°", "Producto", "Cant.", "Precio", "Costo total");
+        System.out.println("-------------------------------------------------------------");
+
+        int numero = 1;
+        Nodo actual = cabeza;
+        while (actual != null) {
+            Producto p = actual.getProducto();
+            System.out.printf("%-4d %-20s %8d %,12.2f %,14.2f%n",
+                    numero, p.getNombre(), p.getCantidad(),
+                    p.getPrecio(), p.calcularCostoTotal());
+            numero++;
+            actual = actual.getSiguiente();
+        }
+
+        System.out.println("-------------------------------------------------------------");
+        System.out.printf("TOTAL ACUMULADO: ₡%,.2f%n", calcularCostoTotalLista());
+        System.out.println("=============================================================");
+    }
+    // MODIFICACIÓN DE PRODUCTOS
+
+    public boolean modificarProducto(String nombreActual,
+                                     String nuevoNombre,
+                                     double nuevoPrecio,
+                                     String nuevaCategoria,
+                                     String nuevaFechaVencimiento,
+                                     int nuevaCantidad) {
+
+        if (nombreActual == null) {
+            System.out.println("El nombre del producto esta vacio.");
+            return false;
+        }
+        if (nuevoNombre == null) {
+            System.out.println("El nombre nuevo no puede estar vacio.");
+            return false;
+        }
 
         if (estaVacia()) {
             System.out.println("La lista está vacía.");
@@ -72,18 +131,19 @@ public class ListaProductos {
         Nodo actual = cabeza;
 
         while (actual != null) {
-            if (nombreActual.equals(actual.producto.getNombre())) {
 
-                actual.producto.setNombre(nuevoNombre);
-                actual.producto.setPrecio(nuevoPrecio);
-                actual.producto.setCategoria(nuevaCategoria);
-                actual.producto.setFechaVencimiento(nuevaFechaVencimiento);
-                actual.producto.setCantidad(nuevaCantidad);
+            if (nombreActual.equalsIgnoreCase(actual.getProducto().getNombre())) {
+
+                actual.getProducto().setNombre(nuevoNombre);
+                actual.getProducto().setPrecio(nuevoPrecio);
+                actual.getProducto().setCategoria(nuevaCategoria);
+                actual.getProducto().setFechaVencimiento(nuevaFechaVencimiento);
+                actual.getProducto().setCantidad(nuevaCantidad);
 
                 return true;
             }
 
-            actual = actual.siguiente;
+            actual = actual.getSiguiente();
         }
 
         System.out.println("El producto no existe.");
@@ -95,6 +155,11 @@ public class ListaProductos {
 
     public boolean agregarImagenProducto(String nombre, String rutaImagen) {
 
+        if (nombre == null) {
+            System.out.println("El nombre del producto no puede estar vacio.");
+            return false;
+        }
+
         if (estaVacia()) {
             System.out.println("La lista está vacía.");
             return false;
@@ -103,14 +168,15 @@ public class ListaProductos {
         Nodo actual = cabeza;
 
         while (actual != null) {
-            if (nombre.equals(actual.producto.getNombre())) {
 
-                actual.producto.agregarImagen(rutaImagen);
+            if (nombre.equalsIgnoreCase(actual.getProducto().getNombre())) {
+
+                actual.getProducto().agregarImagen(rutaImagen);
 
                 return true;
             }
 
-            actual = actual.siguiente;
+            actual = actual.getSiguiente();
         }
 
         System.out.println("El producto no existe.");
@@ -122,6 +188,11 @@ public class ListaProductos {
 
     public Producto eliminarProducto(String nombre) {
 
+        if (nombre == null) {
+            System.out.println("El nombre del producto a eliminar no puede estar vacio.");
+            return null;
+        }
+
         if (estaVacia()) {
             System.out.println("La lista está vacía.");
             return null;
@@ -132,65 +203,24 @@ public class ListaProductos {
 
         while (actual != null) {
 
-            if (nombre.equals(actual.producto.getNombre())) {
+            if (nombre.equalsIgnoreCase(actual.getProducto().getNombre())) {
 
                 if (actual == cabeza) {
-                    cabeza = actual.siguiente;
+                    cabeza = cabeza.getSiguiente();
                 } else {
-                    anterior.siguiente = actual.siguiente;
+                    anterior.setSiguiente(actual.getSiguiente());
                 }
 
                 tamano--;
 
-                return actual.producto;
+                return actual.getProducto();
             }
 
             anterior = actual;
-            actual = actual.siguiente;
+            actual = actual.getSiguiente();
         }
 
         System.out.println("El producto no existe.");
         return null;
-    }
-
-    //  REPORTE DE COSTOS
-
-
-    public double calcularCostoTotalLista() {
-        double total = 0;
-        Nodo actual = cabeza;
-        while (actual != null) {
-            total += actual.producto.calcularCostoTotal();
-            actual = actual.siguiente;
-        }
-        return total;
-    }
-
-
-    public void imprimirReporte() {
-        if (estaVacia()) {
-            System.out.println("No hay productos registrados en el inventario.");
-            return;
-        }
-
-        System.out.println("\n========== REPORTE DE COSTOS ==========");
-        System.out.printf("%-4s %-20s %8s %12s %14s%n",
-                "N°", "Producto", "Cant.", "Precio", "Costo total");
-        System.out.println("-------------------------------------------------------------");
-
-        int numero = 1;
-        Nodo actual = cabeza;
-        while (actual != null) {
-            Producto p = actual.producto;
-            System.out.printf("%-4d %-20s %8d %,12.2f %,14.2f%n",
-                    numero, p.getNombre(), p.getCantidad(),
-                    p.getPrecio(), p.calcularCostoTotal());
-            numero++;
-            actual = actual.siguiente;
-        }
-
-        System.out.println("-------------------------------------------------------------");
-        System.out.printf("TOTAL ACUMULADO: ₡%,.2f%n", calcularCostoTotalLista());
-        System.out.println("=============================================================");
     }
 }
