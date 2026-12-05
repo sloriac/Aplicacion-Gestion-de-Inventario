@@ -64,7 +64,7 @@ public class Tienda {
         Cliente cliente = cola.buscarAtendible(ubicacion);
         if (cliente == null) {
             System.out.println("\nNo se puede atender a ningun cliente: todos los de la cola estan desconectados de la tienda.");
-                    System.out.println("Agregue una ruta desde el menu para conectar sus ubicaciones.");
+            System.out.println("Agregue una ruta desde el menu para conectar sus ubicaciones.");
             return null;
         }
         if (cliente != primero) {
@@ -88,6 +88,16 @@ public class Tienda {
         cola.retirar(cliente);
         imprimirFactura(cliente, camino, distancia);
         return cliente;
+    }
+
+    //Devuelve los clientes de la cola en el orden de atencion
+    public List<Cliente> obtenerClientesEnCola() {
+        return cola.obtenerClientes();
+    }
+
+    //Devuelve los productos del inventario en orden alfabetico
+    public List<Producto> obtenerProductos() {
+        return inventario.obtenerProductos();
     }
 
     //Lista la cola de clientes a atender
@@ -150,7 +160,7 @@ public class Tienda {
         System.out.println("Ubicacion de la tienda: " + ubicacion);
         System.out.println("Camino mas corto: " + String.join(" -> ", camino));
         System.out.println("Distancia total: " + distancia);
-}
+    }
 
     //Permite agregar una imagen a un producto
     public boolean agregarImagenProducto(String nombre, String rutaImagen) {

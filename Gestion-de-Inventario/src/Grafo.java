@@ -44,6 +44,13 @@ public class Grafo {
         return true;
     }
 
+    //Obtiene todas las ubicaciones del mapa, la interfaz grafica lo usa para dibujarlas
+    public List<String> obtenerVertices() {
+        List<String> vertices = new ArrayList<>(listaAdyacencia.keySet());
+        Collections.sort(vertices);
+        return vertices;
+    }
+
     //Ver si ya existe una ubicacion especifica en el mapa
     public boolean existeVertice(String nombre) {
         return listaAdyacencia.containsKey(normalizar(nombre));

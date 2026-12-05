@@ -50,6 +50,17 @@ public class ColaClientes {
         return frente.getCliente();
     }
 
+    //Devuelve los clientes en el orden de atencion, sin modificar la cola (la interfaz grafica lo usa para la tabla)
+    public java.util.List<Cliente> obtenerClientes() {
+        java.util.List<Cliente> clientes = new java.util.ArrayList<>();
+        NodoCola actual = frente;
+        while (actual != null) {
+            clientes.add(actual.getCliente());
+            actual = actual.getSiguiente();
+        }
+        return clientes;
+    }
+
     //Busca el primer cliente de la cola (respetando la prioridad) cuya ubicacion este conectada con el destino
     //No lo retira de la cola, retorna null si ninguno esta conectado
     public Cliente buscarAtendible(String destino) {

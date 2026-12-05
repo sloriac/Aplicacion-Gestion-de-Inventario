@@ -176,6 +176,21 @@ public class ArbolProductos {
         System.out.println("\n");
     }
 
+    //Devuelve los productos en orden alfabetico (recorrido inorden) sin imprimir nada, para mostrarlos en la interfaz grafica
+    private void llenarListaEnOrden(NodoArbol subraiz, java.util.List<Producto> lista) {
+        if (subraiz != null) {
+            llenarListaEnOrden(subraiz.getIzquierda(), lista);
+            lista.add(subraiz.getProducto());
+            llenarListaEnOrden(subraiz.getDerecha(), lista);
+        }
+    }
+
+    public java.util.List<Producto> obtenerProductos() {
+        java.util.List<Producto> lista = new java.util.ArrayList<>();
+        llenarListaEnOrden(raiz, lista);
+        return lista;
+    }
+
     //AGREGAR PREORDEN Y POSTORDEN
     private void preOrdenRecursivo(NodoArbol subraiz) {
         if (subraiz != null) {
